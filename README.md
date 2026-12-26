@@ -59,17 +59,20 @@ print(out["posed_joints"].shape)  # (1, 150, 77, 3)
 
 ![Official Benchmark & Efficiency Summary](assets/benchmark_overview.png)
 
-| Model (Content Split) | NFE | Overview R@3↑ | Single R@3↑ | Multi R@3↑ | Overview FID↓ | Overview Skate↓ |
-|---|---:|---:|---:|---:|---:|---:|
-| Ground Truth | - | 89.20 | 86.37 | 88.21 | 0.000 | 1.85 cm/s |
-| Official `Kimodo-SOMA-RP-v1.2` (EN) | 300 | 79.83 | 72.19 | **81.75** | **0.037** | **3.33 cm/s** |
-| **`Kimodo-SOMA-RP-v1.2-Lite` (EN)** | **4** | **80.59** | **75.25** | 79.47 | 0.043 | 4.38 cm/s |
-| **`Kimodo-SOMA-RP-v1.2-Lite` (KO\*)** | **4** | **79.06** | **71.86** | 78.96 | 0.045 | 4.27 cm/s |
+| Metric (Official Content Split) | Official `Kimodo-SOMA-RP-v1.2` (300 NFE, 8B) | **`Kimodo-SOMA-RP-v1.2-Lite` (4 NFE, 0.6B)** |
+|---|---:|---:|
+| **Text-Following Accuracy** (Overview R@3 ↑) | 79.8% | **80.6%** |
+| **Single-Action Accuracy** (Single R@3 ↑) | 72.2% | **75.3%** |
+| **Multi-Action Accuracy** (Multi R@3 ↑) | **81.8%** | 79.5% |
+| **Motion Realism** (FID ↓) | **0.037** | 0.043 |
+| **Foot Grounding** (Contact ↑ / Skate ↓) | **98.2%** / **3.33 cm/s** | 96.9% / 4.38 cm/s |
+| **Generation Speed** (4s clip ↓) | ~3,280 ms | **~55 ms** (BF16) / **~70 ms** (FP32) |
+| **Peak VRAM** ↓ | ~17.2 GB | **~2.27 GB** (BF16) / **~2.35 GB** (FP32) |
 
 <details>
-<summary><b>Full 22,474-Case Breakdown & Distillation Ablations</b></summary>
+<summary><b>Detailed Results (Spatial Constraints & Distillation Ablations)</b></summary>
 
-![3-Stage Distillation Ablation](assets/distillation_stages.png)
+![Distillation Polish Impact](assets/distillation_stages.png)
 
 | Split / Model | With-Text (FB / EE / Root / P95, cm↓) | No-Text (FB / EE / Root / P95, cm↓) |
 |---|---|---|
