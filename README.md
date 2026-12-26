@@ -3,12 +3,16 @@
 Full-stack distillation codebase for **[`attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite`](https://huggingface.co/attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite)** — compressing NVIDIA's [`Kimodo-SOMA-RP-v1.2`](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2) 77-joint 3D humanoid motion diffusion model from **100-step separated CFG (300 NFE) + 8B English-only LLM2Vec** down to **4-step `nocfg` (4 NFE) + bilingual English/Korean `Qwen3-Embedding-0.6B`** on a single 32 GB GPU, with **0.00% `test_content` benchmark leakage** and **0% ground-truth motion capture data**.
 
 <p align="center">
-  <img src="assets/creative_showcase_grid.png" alt="Kimodo-SOMA-RP-v1.2-Lite Creative Showcase Grid" width="100%"/>
+  <img src="assets/creative_showcase_grid.png" alt="Kimodo-SOMA-RP-v1.2-Lite SOMA 3D Body Showcase Grid" width="100%"/>
 </p>
 
-| Korean Prompt (KO, 4 NFE, 80.8 ms) | Korean Prompt (KO, 4 NFE, 75.9 ms) | English Prompt (EN, 4 NFE, 78.9 ms) |
+| Korean Prompt (KO, 4 NFE) | Korean Prompt (KO, 4 NFE) | English Prompt (EN, 4 NFE) |
 |:---:|:---:|:---:|
 | ![Kick KO](assets/creative_1_kick_ko.gif) | ![Spin & Bow KO](assets/creative_4_spin_bow_ko.gif) | ![Sneak & Sprint EN](assets/creative_5_sneak_sprint_en.gif) |
+
+| Korean Prompt (KO, 4 NFE) | Korean Prompt (KO, 4 NFE) | English Prompt (EN, 4 NFE) |
+|:---:|:---:|:---:|
+| ![Wave & Jump KO](assets/creative_2_wave_jump_ko.gif) | ![Squat & Stretch KO](assets/creative_3_squat_stretch_ko.gif) | ![Celebrate EN](assets/creative_6_celebrate_en.gif) |
 
 ---
 
@@ -23,6 +27,14 @@ Full-stack distillation codebase for **[`attention-is-all-i-want/Kimodo-SOMA-RP-
 ---
 
 ## Official 22,474-Case Benchmark Results
+
+<p align="center">
+  <img src="assets/benchmark_overview.png" alt="Official 22,474-Case Benchmark & Efficiency Summary" width="100%"/>
+</p>
+
+<p align="center">
+  <img src="assets/distillation_stages.png" alt="3-Stage Distillation Ablation — Constrained Control & 3D Foot-Skate Polish" width="100%"/>
+</p>
 
 Evaluated using official [`Kimodo-Motion-Gen-Benchmark`](https://huggingface.co/datasets/nvidia/Kimodo-Motion-Gen-Benchmark), `TMR-SOMA-RP-v1`, `evaluate_folder.py`, and `parse_folder.py` (`post_processing=False` per official protocol).
 
