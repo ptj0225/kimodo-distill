@@ -1,0 +1,27 @@
+# Python / virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Data, caches, checkpoints, and benchmark outputs
+cache/
+data/
+runs/
+benchmark_data/
+release/
+kimodo/
+*.pt
+*.pth
+*.safetensors
+*.npy
+*.npz
+*.parquet
+*.tar.gz
+*.zip
+*.log
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,14 @@
+kimodo-distill
+Copyright (c) 2026 kimodo-distill contributors
+
+Training, evaluation, and inference source code in this repository is licensed
+under the Apache License 2.0 (see LICENSE).
+
+Released distilled model weights (Kimodo-SOMA-RP-v1.2-Lite on Hugging Face)
+are Derivative Models of nvidia/Kimodo-SOMA-RP-v1.2:
+  "Licensed by NVIDIA Corporation under the NVIDIA Open Model License"
+
+Upstream components:
+- NVIDIA Kimodo code (https://github.com/nv-tlabs/kimodo) — Apache License 2.0
+- nvidia/Kimodo-SOMA-RP-v1.2 weights — NVIDIA Open Model License Agreement
+- Qwen/Qwen3-Embedding-0.6B — Apache License 2.0

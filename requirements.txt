@@ -1,0 +1,13 @@
+# Core runtime & distillation dependencies
+# Install PyTorch (CUDA or ROCm) and NVIDIA Kimodo separately:
+#   pip install git+https://github.com/nv-tlabs/kimodo.git
+huggingface_hub>=0.27.0
+safetensors>=0.4.5
+transformers>=4.51.0
+omegaconf>=2.3.0
+numpy>=1.26.0
+pyarrow>=17.0.0
+tqdm>=4.66.0
+tensorboard>=2.17.0
+matplotlib>=3.9.0
+Pillow>=10.4.0
