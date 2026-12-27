@@ -15,14 +15,16 @@ Full-stack distillation & evaluation codebase for **[`attention-is-all-i-want/Ki
 
 | Korean (KO) | Korean (KO) | English (EN) |
 |:---:|:---:|:---:|
-| ![Kick KO](assets/creative_1_kick_ko.gif) | ![Spin & Bow KO](assets/creative_4_spin_bow_ko.gif) | ![Sneak & Sprint EN](assets/creative_5_sneak_sprint_en.gif) |
+| ![Kick KO](assets/creative_1_kick_ko.gif) | ![Wave KO](assets/creative_2_wave_ko.gif) | ![Jumping Jacks EN](assets/creative_3_jumping_jacks_en.gif) |
+| *"사람이 한 발을 앞으로 내딛고 오른발로 힘차게 발차기를 한다."* | *"사람이 양팔을 높이 들어 반갑게 손을 흔든다."* | *"A person does jumping jacks energetically."* |
 
 <details>
 <summary><b>More Demos (3 more GIFs + 6-prompt SOMA keyframe grid)</b></summary>
 
 | Korean (KO) | Korean (KO) | English (EN) |
 |:---:|:---:|:---:|
-| ![Wave & Jump KO](assets/creative_2_wave_jump_ko.gif) | ![Squat & Stretch KO](assets/creative_3_squat_stretch_ko.gif) | ![Victory Celebration EN](assets/creative_6_celebrate_en.gif) |
+| ![Squat KO](assets/creative_4_squat_ko.gif) | ![Punch KO](assets/creative_5_punch_ko.gif) | ![Sprint EN](assets/creative_6_sprint_en.gif) |
+| *"사람이 제자리에서 무릎을 굽혀 깊게 스쿼트를 한다."* | *"사람이 복싱 자세로 양 주먹을 번갈아 앞으로 힘차게 펀치한다."* | *"A person sneaks forward on tiptoes and then sprints away quickly."* |
 
 ![6 Creative Prompts Keyframe Grid](assets/creative_showcase_grid.png)
 
@@ -43,8 +45,8 @@ from kimodo_lite import load_kimodo_lite
 model = load_kimodo_lite("attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite", device="cuda")
 
 out = model(
-    ["앞으로 성큼 걸어가더니 오른발로 힘차게 발차기를 하고 제자리로 돌아온다."],
-    [150],  # 5.0s @ 30fps
+    ["사람이 한 발을 앞으로 내딛고 오른발로 힘차게 발차기를 한다."],
+    [90],   # 3.0s @ 30fps
     num_denoising_steps=4,
     cfg_type="nocfg",
     post_processing=True,
