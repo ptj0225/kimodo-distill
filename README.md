@@ -11,22 +11,24 @@ Full-stack distillation & evaluation codebase for **[`attention-is-all-i-want/Ki
 
 ---
 
-## Demo (Official SOMA 3D Mesh · 4 NFE · Unseen EN & KO Prompts)
+## Side-by-Side Demo (Official 300 NFE vs. Lite 4 NFE)
 
-| Korean (KO) | Korean (KO) | English (EN) |
-|:---:|:---:|:---:|
-| ![Kick KO](assets/creative_1_kick_ko.gif) | ![Wave KO](assets/creative_2_wave_ko.gif) | ![Jumping Jacks EN](assets/creative_3_jumping_jacks_en.gif) |
-| *"사람이 한 발을 앞으로 내딛고 오른발로 힘차게 발차기를 한다."* | *"사람이 양팔을 높이 들어 반갑게 손을 흔든다."* | *"A person does jumping jacks energetically."* |
+Rendered on the official 77-joint **SOMA 3D body mesh** with identical prompts and seeds.
+
+![English Side-by-Side: Jumping Jacks](assets/compare_1_jumping_jacks_en.gif)
+
+![Korean Side-by-Side: Front Kick](assets/compare_3_kick_ko.gif)
 
 <details>
-<summary><b>More Demos (3 more GIFs + 6-prompt SOMA keyframe grid)</b></summary>
+<summary><b>More Side-by-Side Comparisons (4 more EN & KO GIFs)</b></summary>
 
-| Korean (KO) | Korean (KO) | English (EN) |
-|:---:|:---:|:---:|
-| ![Squat KO](assets/creative_4_squat_ko.gif) | ![Punch KO](assets/creative_5_punch_ko.gif) | ![Sprint EN](assets/creative_6_sprint_en.gif) |
-| *"사람이 제자리에서 무릎을 굽혀 깊게 스쿼트를 한다."* | *"사람이 복싱 자세로 양 주먹을 번갈아 앞으로 힘차게 펀치한다."* | *"A person sneaks forward on tiptoes and then sprints away quickly."* |
+![English Side-by-Side: Sneak and Sprint](assets/compare_2_sprint_en.gif)
 
-![6 Creative Prompts Keyframe Grid](assets/creative_showcase_grid.png)
+![Korean Side-by-Side: Wave Both Hands](assets/compare_4_wave_ko.gif)
+
+![Korean Side-by-Side: Deep Squat](assets/compare_5_squat_ko.gif)
+
+![Korean Side-by-Side: Boxing Punches](assets/compare_6_punch_ko.gif)
 
 </details>
 
