@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Drop-in loader for Kimodo-SOMA-RP-v1.2-Lite (4-step nocfg denoiser + bilingual EN/KO Qwen3-0.6B encoder).
+"""Drop-in loader for Kimodo-SOMA-RP-v1.2-Lite (8-step nocfg denoiser + bilingual EN/KO Qwen3-0.6B encoder).
 
 Usage:
     from kimodo_lite import load_kimodo_lite
@@ -8,7 +8,7 @@ Usage:
     output = model(
         ["A person jumps in the air and waves both hands excitedly."],  # or Korean!
         [120],
-        num_denoising_steps=4,
+        num_denoising_steps=8,
         cfg_type="nocfg",
         post_processing=True,
         return_numpy=True,

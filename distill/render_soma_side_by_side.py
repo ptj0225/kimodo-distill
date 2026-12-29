@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Render side-by-side Official Kimodo-SOMA-RP-v1.2 (100-step, 300 NFE, Llama-3-8B)
-vs Kimodo-SOMA-RP-v1.2-Lite (4-step, 4 NFE, Qwen3-0.6B) SOMA 3D body comparison GIFs & grid.
+vs Kimodo-SOMA-RP-v1.2-Lite (8-step v2+GAN, 8 NFE, Qwen3-0.6B) SOMA 3D body comparison GIFs & grid.
 """
 
 from __future__ import annotations
@@ -41,12 +41,12 @@ from render_soma_showcase import SOMARenderer, load_font
 # or 2 per row makes each split-screen GIF huge and razor sharp!
 PROMPTS = [
     # (slug, lang, prompt, n_frames, lite_seed, off_seed)
-    ("compare_1_jumping_jacks_en", "EN", "A person does jumping jacks energetically.", 105, 22, 22),
+    ("compare_1_jumping_jacks_en", "EN", "A person does jumping jacks energetically.", 120, 33, 33),
     ("compare_2_sprint_en", "EN", "A person sneaks forward on tiptoes and then sprints away quickly.", 135, 22, 22),
     ("compare_3_kick_ko", "KO", "사람이 한 발을 앞으로 내딛고 오른발로 힘차게 발차기를 한다.", 90, 55, 55),
-    ("compare_4_wave_ko", "KO", "사람이 양팔을 높이 들어 반갑게 손을 흔든다.", 120, 11, 11),
-    ("compare_5_squat_ko", "KO", "사람이 제자리에서 무릎을 굽혀 깊게 스쿼트를 한다.", 135, 22, 22),
-    ("compare_6_punch_ko", "KO", "사람이 복싱 자세로 양 주먹을 번갈아 앞으로 힘차게 펀치한다.", 120, 22, 22),
+    ("compare_4_wave_ko", "KO", "사람이 양팔을 높이 들어 반갑게 손을 흔든다.", 120, 7, 7),
+    ("compare_5_squat_ko", "KO", "사람이 제자리에서 무릎을 굽혀 깊게 스쿼트를 한다.", 120, 11, 11),
+    ("compare_6_punch_ko", "KO", "사람이 복싱 자세로 양 주먹을 번갈아 앞으로 힘차게 펀치한다.", 120, 42, 42),
 ]
 
 
@@ -62,7 +62,7 @@ def smooth_cam_xz(root_pos: np.ndarray, win: int = 15) -> np.ndarray:
 
 def run_model_batch(model, skin, prompts_spec, is_lite: bool):
     results = {}
-    steps = 4 if is_lite else 100
+    steps = 8 if is_lite else 100
     cfg_kwargs = {"cfg_type": "nocfg"} if is_lite else {}
 
     # Warmup
@@ -99,7 +99,7 @@ def run_model_batch(model, skin, prompts_spec, is_lite: bool):
             "root_pos": root_pos,
             "latency_ms": latency_ms,
         }
-        tag = "LITE(4NFE)" if is_lite else "OFFICIAL(300NFE)"
+        tag = "LITE(8NFE)" if is_lite else "OFFICIAL(300NFE)"
         print(f"  [{tag}] {slug}: {latency_ms:.1f} ms", flush=True)
 
     return results
@@ -153,7 +153,7 @@ def compose_side_by_side_frame(
 
     speedup = off_ms / max(lite_ms, 1.0)
     off_label = f"Official Kimodo-v1.2  |  300 NFE · 8B  |  {off_ms/1000:.2f}s"
-    lite_label = f"Kimodo-Lite (Ours)  |  4 NFE · 0.6B  |  {lite_ms:.0f} ms ({speedup:.0f}× faster)"
+    lite_label = f"Kimodo-Lite (Ours)  |  8 NFE · 0.6B  |  {lite_ms:.0f} ms ({speedup:.0f}× faster)"
     draw.text((12, top_h + 6), off_label, fill=(226, 232, 240), font=f_sub)
     draw.text((w + div + 12, top_h + 6), lite_label, fill=(240, 249, 255), font=f_sub)
 
@@ -169,7 +169,7 @@ def main() -> None:
         d.mkdir(parents=True, exist_ok=True)
 
     # 1. Generate with Kimodo-SOMA-RP-v1.2-Lite first (2.3 GB VRAM)
-    print(">>> [1/3] Running Kimodo-SOMA-RP-v1.2-Lite (4 NFE, Qwen3-0.6B)...", flush=True)
+    print(">>> [1/3] Running Kimodo-SOMA-RP-v1.2-Lite (8 NFE, Qwen3-0.6B)...", flush=True)
     lite_model = load_kimodo_lite(RELEASE_DIR, device="cuda", local_files_only=True)
     skin = SOMASkin(lite_model.skeleton)
     faces = skin.faces.detach().cpu().numpy().astype(np.int32)

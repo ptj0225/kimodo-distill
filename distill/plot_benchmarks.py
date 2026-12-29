@@ -39,7 +39,7 @@ def set_style() -> None:
 
 
 def plot_benchmark_overview(out_paths: list[Path]) -> None:
-    """Clean 3-panel hero summary: Official Kimodo (100-step 8B) vs Lite (4-step 0.6B)."""
+    """Clean 3-panel hero summary: Official Kimodo (100-step 8B) vs Lite (8-step 0.6B)."""
     fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.7), gridspec_kw={"width_ratios": [1.0, 1.0, 1.35]})
     fig.patch.set_facecolor("#FFFFFF")
 
@@ -49,18 +49,18 @@ def plot_benchmark_overview(out_paths: list[Path]) -> None:
 
     # --- Panel 1: Speed (Latency per 4s clip) ---
     ax = axes[0]
-    labels_s = ["Official\n(300 NFE)", "Lite FP32\n(4 NFE)", "Lite BF16\n(4 NFE)"]
-    lat_ms = [3280.0, 70.3, 55.4]
+    labels_s = ["Official\n(300 NFE)", "Lite FP32\n(8 NFE)", "Lite BF16\n(8 NFE)"]
+    lat_ms = [3280.0, 120.1, 106.8]
     bars = ax.bar(labels_s, lat_ms, width=0.52, color=[c_off, c_lite, c_bf16], edgecolor="white", zorder=3)
     ax.set_yscale("log")
-    ax.set_ylim(20, 9000)
+    ax.set_ylim(30, 9500)
     ax.set_ylabel("Generation Time (ms, log) ↓")
-    ax.set_title("1. Speed (75× Fewer Steps)", pad=10)
+    ax.set_title("1. Speed (37.5× Fewer Steps)", pad=10)
     ax.grid(axis="y", which="major", linestyle=":", zorder=0)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    for bar, val, tag in zip(bars, lat_ms, ["1×", "47× faster", "59× faster"]):
+    for bar, val, tag in zip(bars, lat_ms, ["1×", "27× faster", "31× faster"]):
         ax.text(
             bar.get_x() + bar.get_width() / 2, val * 1.18,
             f"{val:,.0f} ms\n({tag})",
@@ -100,11 +100,11 @@ def plot_benchmark_overview(out_paths: list[Path]) -> None:
     w = 0.32
 
     off_r3 = [79.83, 72.19, 81.75]
-    lite_r3 = [80.59, 75.25, 79.47]
+    lite_r3 = [80.59, 73.39, 80.35]
     gt_r3 = [89.20, 86.37, 88.21]
 
     r1 = ax.bar(x - w / 2, off_r3, width=w, label="Official (300 NFE, 8B)", color=c_off, edgecolor="white", zorder=3)
-    r2 = ax.bar(x + w / 2, lite_r3, width=w, label="Lite (4 NFE, 0.6B)", color=c_lite, edgecolor="white", zorder=3)
+    r2 = ax.bar(x + w / 2, lite_r3, width=w, label="Lite (8 NFE, 0.6B)", color=c_lite, edgecolor="white", zorder=3)
 
     for xi, gv in zip(x, gt_r3):
         ax.plot([xi - 0.36, xi + 0.36], [gv, gv], color="#10B981", linestyle="--", linewidth=1.6, zorder=4)
@@ -145,11 +145,11 @@ def plot_distillation_stages(out_paths: list[Path]) -> None:
     w = 0.25
 
     s2_dmd2 = [20.11, 20.99, 18.69]
-    s3_lite = [7.18, 6.22, 7.57]
+    s3_lite = [4.29, 4.34, 5.32]
     official = [2.97, 3.22, 4.66]
 
     b1 = ax.bar(x - w, s2_dmd2, width=w, label="Before Polish (Stage 2 DMD2)", color="#F97316", edgecolor="white", zorder=3)
-    b2 = ax.bar(x, s3_lite, width=w, label="Final Lite (Stage 3 Polish, 4 NFE)", color="#0EA5E9", edgecolor="white", zorder=3)
+    b2 = ax.bar(x, s3_lite, width=w, label="Final Lite (Stage 3 Polish, 8 NFE)", color="#0EA5E9", edgecolor="white", zorder=3)
     b3 = ax.bar(x + w, official, width=w, label="Official (300 NFE)", color="#64748B", edgecolor="white", zorder=3)
 
     for bars, col in [(b1, "#9A3412"), (b2, "#0369A1"), (b3, "#334155")]:
@@ -169,9 +169,9 @@ def plot_distillation_stages(out_paths: list[Path]) -> None:
 
     # --- Panel B: Foot Skate (cm/s ↓) ---
     ax = axes[1]
-    models = ["Ground Truth", "Official\n(300 NFE)", "Before Polish\n(Stage 2)", "Final Lite\n(4 NFE)"]
+    models = ["Ground Truth", "Official\n(300 NFE)", "Before Polish\n(Stage 2)", "Final Lite\n(8 NFE)"]
     xm = np.arange(len(models))
-    skate_ov = [1.85, 3.33, 5.74, 4.38]
+    skate_ov = [1.85, 3.33, 5.74, 4.09]
     cols = ["#10B981", "#64748B", "#F97316", "#0EA5E9"]
 
     bars = ax.bar(xm, skate_ov, width=0.52, color=cols, edgecolor="white", zorder=3)

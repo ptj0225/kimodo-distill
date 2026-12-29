@@ -200,12 +200,12 @@ class BucketedTrajectoryPool:
         self.probs = np.array(counts, dtype=np.float64) / sum(counts)
         self.unique_prompt_ids = np.unique(np.concatenate(all_pids))
 
-    def sample_batch(self, rng: np.random.Generator, base_bs: int = 32):
+    def sample_batch(self, rng: np.random.Generator, base_bs: int = 32, min_bs: int = 8):
         b_idx = int(rng.choice(len(self.buckets), p=self.probs))
         b = self.buckets[b_idx]
         # Scale batch size gently with sequence length so memory/time stay balanced
         T = b["T"]
-        bs = max(16, int(round(base_bs * (120.0 / T))))
+        bs = max(min_bs, int(round(base_bs * (120.0 / T))))
         bs = min(bs, 48)
         sub = rng.integers(0, b["count"], size=bs)
         raw_idx = b["valid_idx"][sub]
@@ -240,7 +240,7 @@ def main() -> None:
     torch.cuda.manual_seed_all(args.seed)
     rng = np.random.default_rng(args.seed)
 
-    project_root = Path(os.environ.get("PROJECT_ROOT", Path(__file__).resolve().parent.parent))
+    project_root = Path(os.environ.get("PROJECT_ROOT", str(Path(__file__).resolve().parent.parent)))
     data_dir = project_root / "data" / "processed"
     traj_dir = project_root / "data" / "diffusion_teacher"
     student_enc_dir = Path(args.student_enc_dir)

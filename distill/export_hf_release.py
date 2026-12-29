@@ -56,6 +56,12 @@ def main() -> None:
         help="Optional cache dir where Qwen/Qwen3-Embedding-0.6B config is cached",
     )
     parser.add_argument(
+        "--denoising_steps",
+        type=int,
+        default=8,
+        help="Distilled DDIM denoising steps metadata (default: 8)",
+    )
+    parser.add_argument(
         "--assets_dir",
         type=str,
         default=None,
@@ -108,7 +114,7 @@ def main() -> None:
             "format": "pt",
             "model": "Kimodo-SOMA-RP-v1.2-Lite",
             "base_model": args.base_model_id,
-            "denoising_steps": "4",
+            "denoising_steps": str(args.denoising_steps),
             "cfg_type": "nocfg",
         },
     )

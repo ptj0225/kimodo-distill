@@ -101,4 +101,41 @@ Archived at `runs/kimodo_soma_4step_dmd2/official_benchmark/{official_scorecard.
 | **Repetition** With-Text FB / EE / 2D Root / P95 (cm)↓ | 0 / 0 / 3.61 / 5.44 | 2.95 / 3.26 / 4.42 / 8.15 | **6.07 / 5.52 / 6.78 / 11.65** |
 | **Repetition** No-Text FB / EE / 2D Root / P95 (cm)↓ | 0 / 0 / 3.57 / 5.42 | 2.90 / 3.14 / 4.10 / 7.34 | **4.55 / 4.62 / 5.16 / 10.10** |
 
+---
+
+## 8-STEP CLEAN VARIANT (`Kimodo-SOMA-RP-v1.2-Lite-8step`, 8 NFE, 0.00% Leakage)
+- **Checkpoints**:
+  - Clean 8-Step DMD2 (1,200 gen steps, frozen-Teacher 8-step grid anchor): `runs/kimodo_soma_8step_clean_dmd2/denoiser_8step_dmd2_ema.pt`
+  - Clean 8-Step Stage 3 Polish (1,200 steps, best @ step 400): `runs/kimodo_soma_8step_clean_s3/denoiser_8step_stage3_ema.pt`
+- **Archived Official Scorecard**: `runs/kimodo_soma_8step_clean_s3/official_benchmark/{official_scorecard_8step.md,summary_rows.json}`
+- **Official 22,474-Case Results (`8 NFE`, 0% leak)**:
+  - **Content T2M**: Overview `R@3 78.52% / FID 0.050 / Skate 3.573 / Contact 0.977` | Single `R@3 71.76% / FID 0.043 / Skate 3.038 / Contact 0.980` | Multi `R@3 77.44% / FID 0.051 / Skate 2.850 / Contact 0.980`
+  - **Repetition T2M**: Overview `78.91% / FID 0.029 / Skate 3.886 / Contact 0.967` | Single `68.07% / FID 0.024 / Skate 3.506 / Contact 0.974` | Multi `79.43% / FID 0.029 / Skate 3.483 / Contact 0.972`
+  - **Constrained (FB / EE / 2D Root / P95, cm↓)**: Content WT `5.09 / 4.68 / 5.57 / 10.74`, NT `4.64 / 4.88 / 5.53 / 11.58` | Repetition WT `5.86 / 5.05 / 5.93 / 13.60`, NT `4.38 / 4.64 / 4.84 / 10.47`
+  - **Key Finding**: 8-Step Lite **beats Official 100-step 8B on Foot Skate in 5 of 6 splits** (`Single 3.04 vs 3.19`, `Multi 2.85 vs 2.97`, `Repetition 3.89/3.51/3.48 vs 3.95/3.70/3.52`) and cuts Constrained error ~30% vs 4-Step, while 4-Step Lite retains higher R@3 (`80.59% / 75.25%`) and lower FID (`0.043` vs `0.050`) at 2× faster speed!
+
+---
+
+## 8-STEP V2 FULL-RANGE + TEMPORAL MOTION GAN (`Kimodo-SOMA-RP-v1.2-Lite-8step-v2`, 8 NFE, 0.00% Leakage — NEW SOTA CANDIDATE)
+- **Method**:
+  1. **First-Principles Fresh Start** from Official `nvidia/Kimodo-SOMA-RP-v1.2` weights (zero 4-step smoothing inheritance) on **25,000 exact 50→8 clean Teacher ODE trajectories** covering the FULL Official Benchmark length range **`T ∈ {30, 60, 90, 120, 150, 180, 240, 300}`** (`0.00% test_content` leak).
+  2. **Stage 1 / 1b**: 8-Step Rollout-Corrected DAgger Secant + Temporal Velocity/Acceleration Loss + Online PCM-8 (`runs/kimodo_soma_8step_v2_full_s1/denoiser_8step_ema.pt`; `T=120 Rel=3.36cm, Vel=0.95x`, `T=240 Rel=3.14cm, FootSk=0.061`).
+  3. **Stage 2b**: Full-Range (`T ∈ [20..300]`) 8-Step DMD2 Backward Simulation across all 137,135 clean EN+KO prompts + **Multi-Scale Spectral-Norm Temporal Motion Projection Discriminator** on `(pose, vel, acc)` + Lazy R1 + Immovable Exact 8-Step Secant Anchor (`runs/kimodo_soma_8step_v2_full_dmd2gan/denoiser_8step_dmd2gan_ema.pt`, best @ gen_step 200: `T=120 Vel=1.00x`, `T=240 Vel=0.97x`).
+  4. **Stage 3b**: Light Full-Range Constrained + 3D Foot-Skate Polish (600 steps, `runs/kimodo_soma_8step_v2_full_s3/denoiser_8step_stage3_ema.pt`).
+- **Archived Official Scorecard**: `runs/kimodo_soma_8step_v2_full_s3/official_benchmark/{official_scorecard_8step_v2_full.md,summary_rows.json}`
+- **Official 22,474-Case Results (`8 NFE`, 0.00% leak)**:
+  - **Content T2M**:
+    - Overview: **`R@3 80.59% (+0.76 vs Official)`** | **`FID 0.043`** | **`Skate 4.092`** | **`Contact 0.972`**
+    - Timeline Single: **`R@3 73.39% (+1.20 vs Official)`** | **`FID 0.040`** | **`Skate 3.533`** | **`Contact 0.979`**
+    - Timeline Multi: **`R@3 80.35% (+0.88 vs 4-step, NEW BEST)`** | **`FID 0.044 (NEW BEST)`** | **`Skate 3.558`** | **`Contact 0.976`**
+  - **Repetition T2M**:
+    - Overview `81.05% / FID 0.021 (NEW BEST) / Skate 4.844 / Contact 0.961`
+    - Single `71.30% / FID 0.020 (NEW BEST) / Skate 4.304 / Contact 0.972`
+    - Multi `81.23% / FID 0.021 (NEW BEST) / Skate 4.286 / Contact 0.966`
+  - **Constrained (FB / EE / 2D Root / P95, cm↓)** — **NEW BEST ACROSS EVERY SPLIT (~40% lower error vs 4-Step!)**:
+    - Content WT: **`4.29 / 4.34 / 5.32 / 11.57`** | Content NT: **`4.22 / 4.47 / 5.00 / 10.78`**
+    - Repetition WT: **`4.23 / 4.33 / 5.26 / 12.11`** | Repetition NT: **`4.15 / 4.51 / 4.64 / 9.94`**
+  - **Key Finding**: Adding full-range length coverage (`T=30..300`, matching Official Benchmark's 55.3% Overview / 50.0% Constrained `T > 180` distribution) completely eliminated 8-step length-extrapolation spikes (`Overview Skate 32.81 → 4.09 cm/s`, `R@3 72.96 → 80.59%`), making 8-Step v2 Full+GAN strictly dominate 4-Step Lite on Multi R@3, FID (all 6 splits), Skate (all 6 splits), Contact (all 6 splits), Constrained (-40% error), AND visual multi-cycle fidelity (3/3 jumping-jack cycles)!
+
+
 

@@ -220,6 +220,7 @@ def main() -> None:
         type=str,
         default="runs/kimodo_soma_4step_dmd2/denoiser_4step_dmd2_ema.pt",
     )
+    parser.add_argument("--num_steps", type=int, default=4, help="Number of distilled DDIM steps (e.g., 4 or 8)")
     parser.add_argument("--steps", type=int, default=3000)
     parser.add_argument("--base_bs", type=int, default=20)
     parser.add_argument("--lr", type=float, default=8e-6)
@@ -237,6 +238,8 @@ def main() -> None:
     parser.add_argument("--student_enc_dir", type=str, default="runs/qwen3_06b_soma_enko")
     parser.add_argument("--emb_cache_140k", type=str, default="data/diffusion_teacher/student_emb_cache_train140k.npz")
     parser.add_argument("--emb_cache_25k", type=str, default="data/diffusion_teacher/student_emb_cache_25k.npz")
+    parser.add_argument("--traj_dir", type=str, default=None, help="Optional trajectory dir override")
+    parser.add_argument("--full_range_lengths", action="store_true", help="Sample full Official Benchmark lengths T in [30..300]")
     parser.add_argument("--split_mask_npz", type=str, default=None)
     args = parser.parse_args()
 
@@ -244,9 +247,9 @@ def main() -> None:
     torch.cuda.manual_seed_all(args.seed)
     rng = np.random.default_rng(args.seed)
 
-    project_root = Path(os.environ.get("PROJECT_ROOT", Path(__file__).resolve().parent.parent))
+    project_root = Path(os.environ.get("PROJECT_ROOT", str(Path(__file__).resolve().parent.parent)))
     data_dir = project_root / "data" / "processed"
-    traj_dir = project_root / "data" / "diffusion_teacher"
+    traj_dir = Path(args.traj_dir) if args.traj_dir else (project_root / "data" / "diffusion_teacher")
     run_dir = project_root / "runs" / args.run_name
     run_dir.mkdir(parents=True, exist_ok=True)
     writer = SummaryWriter(log_dir=str(run_dir / "tb"))
@@ -303,9 +306,12 @@ def main() -> None:
     D = motion_rep.motion_rep_dim
 
     # Schedules
-    _, map_ts_4 = diffusion.space_timesteps(4)
-    ts4_ints = [int(map_ts_4[k].item()) for k in range(4)]  # [0, 333, 666, 999]
-    _, map_ts_49 = diffusion.space_timesteps(49)
+    N_STEPS = args.num_steps
+    _, map_ts_N = diffusion.space_timesteps(N_STEPS)
+    tsN_ints = [int(map_ts_N[k].item()) for k in range(N_STEPS)]
+    fine_steps = 50 if N_STEPS == 8 else 49
+    _, map_ts_fine = diffusion.space_timesteps(fine_steps)
+    print(f"Stage 3 Polish ({N_STEPS}-step) schedule: {tsN_ints}", flush=True)
     ab_base = diffusion.alphas_cumprod_base.clone()
     sa_base = torch.sqrt(ab_base)
     sb_base = torch.sqrt(1.0 - ab_base)
@@ -412,7 +418,7 @@ def main() -> None:
             pred, _ = ddim_sample_batch(
                 ema_wrap, diffusion, sampler,
                 val_x_init, val_pm, tf_cur, val_tpm_on, val_fha,
-                num_steps=4, cfg_weight=1.0, cfg_type="nocfg", use_bf16=True,
+                num_steps=N_STEPS, cfg_weight=1.0, cfg_type="nocfg", use_bf16=True,
             )
             m = compute_motion_metrics(pred, val_ref_49, motion_rep)
             vr = compute_velocity_ratio(pred, val_ref_49, motion_rep)
@@ -430,17 +436,17 @@ def main() -> None:
         # Constrained tests (With-Text & No-Text)
         for mode, tf_c, tpm_c in [("wt", val_tf_en, val_tpm_on), ("nt", val_tf_zero, val_tpm_off)]:
             # FullBody
-            p_fb, _ = ddim_sample_batch(ema_wrap, diffusion, sampler, val_x_init, val_pm, tf_c, tpm_c, val_fha, num_steps=4, cfg_weight=1.0, cfg_type="nocfg", motion_mask=m_fb, observed_motion=obs_fb, use_bf16=True)
+            p_fb, _ = ddim_sample_batch(ema_wrap, diffusion, sampler, val_x_init, val_pm, tf_c, tpm_c, val_fha, num_steps=N_STEPS, cfg_weight=1.0, cfg_type="nocfg", motion_mask=m_fb, observed_motion=obs_fb, use_bf16=True)
             j_fb = motion_rep.inverse(p_fb.float(), is_normalized=True, return_numpy=False)["posed_joints"]
             fb_cm = torch.linalg.norm(j_fb[:, [0, 59, 119]] - val_ref_pj[:, [0, 59, 119]], dim=-1).mean().item() * 100.0
 
             # End-Effectors
-            p_ee, _ = ddim_sample_batch(ema_wrap, diffusion, sampler, val_x_init, val_pm, tf_c, tpm_c, val_fha, num_steps=4, cfg_weight=1.0, cfg_type="nocfg", motion_mask=m_ee, observed_motion=obs_ee, use_bf16=True)
+            p_ee, _ = ddim_sample_batch(ema_wrap, diffusion, sampler, val_x_init, val_pm, tf_c, tpm_c, val_fha, num_steps=N_STEPS, cfg_weight=1.0, cfg_type="nocfg", motion_mask=m_ee, observed_motion=obs_ee, use_bf16=True)
             j_ee = motion_rep.inverse(p_ee.float(), is_normalized=True, return_numpy=False)["posed_joints"]
             ee_cm = torch.linalg.norm(j_ee[:, ee_frames][:, :, ee_pos_j] - val_ref_pj[:, ee_frames][:, :, ee_pos_j], dim=-1).mean().item() * 100.0
 
             # Root2D
-            p_r2, _ = ddim_sample_batch(ema_wrap, diffusion, sampler, val_x_init, val_pm, tf_c, tpm_c, val_fha, num_steps=4, cfg_weight=1.0, cfg_type="nocfg", motion_mask=m_r2, observed_motion=obs_r2, use_bf16=True)
+            p_r2, _ = ddim_sample_batch(ema_wrap, diffusion, sampler, val_x_init, val_pm, tf_c, tpm_c, val_fha, num_steps=N_STEPS, cfg_weight=1.0, cfg_type="nocfg", motion_mask=m_r2, observed_motion=obs_r2, use_bf16=True)
             sr_r2 = motion_rep.inverse(p_r2.float(), is_normalized=True, return_numpy=False)["smooth_root_pos"]
             r2_cm = torch.linalg.norm(sr_r2[..., [0, 2]] - val_ref_sr[..., [0, 2]], dim=-1).mean().item() * 100.0
 
@@ -492,8 +498,13 @@ def main() -> None:
         # BRANCH 1: Unconstrained Text-to-Motion Preservation + 3D Foot-Skate Polish
         # Anchors to frozen Stage 2 DMD2 across ALL 140,451 EN/KO prompts so R@3=80.9% stays locked!
         # =====================================================================
-        T1 = int(rng.choice(LENGTH_BUCKETS, p=LENGTH_PROBS))
-        B1 = max(12, min(28, int(round(args.base_bs * (120.0 / T1)))))
+        if args.full_range_lengths:
+            T1 = int(rng.choice([30, 60, 90, 120, 150, 180, 240, 300], p=[0.08, 0.11, 0.13, 0.16, 0.12, 0.10, 0.15, 0.15]))
+            if rng.random() < 0.25:
+                T1 = int(rng.integers(20, 301))
+        else:
+            T1 = int(rng.choice(LENGTH_BUCKETS, p=LENGTH_PROBS))
+        B1 = max(8, min(28, int(round(args.base_bs * (120.0 / T1)))))
         rows = rng.integers(0, n_train, size=B1)
         pids1 = train_ids_140k[rows]
         z1 = np.array(teacher_2048[pids1], dtype=np.float32)
@@ -515,28 +526,31 @@ def main() -> None:
         )
         x_cur = torch.randn((B1, T1, D), device="cuda")
 
-        # Roll out frozen Stage 2 DMD2 ref to collect exact inputs & target predictions at k=3,2,1,0
+        # Roll out frozen Stage 2 DMD2 ref to collect exact inputs & target predictions at k=N-1..0
         ref_xs = {}
         ref_ps = {}
         with torch.no_grad():
-            for k in [3, 2, 1, 0]:
+            for k in range(N_STEPS - 1, -1, -1):
                 ref_xs[k] = x_cur
-                ts_k = torch.full((B1,), ts4_ints[k], device="cuda", dtype=torch.long)
+                ts_k = torch.full((B1,), tsN_ints[k], device="cuda", dtype=torch.long)
                 with torch.autocast("cuda", dtype=torch.bfloat16):
                     p_ref = dmd2_ref(x_cur, pm1, tf1, tpm1, ts_k, first_heading_angle=fha1).float()
                 ref_ps[k] = p_ref
                 if k > 0:
-                    x_cur = ddim_step_int(x_cur, p_ref, ts4_ints[k], ts4_ints[k - 1])
+                    x_cur = ddim_step_int(x_cur, p_ref, tsN_ints[k], tsN_ints[k - 1])
 
-        # Supervise student at one random intermediate step k in {1,2,3} + ALWAYS at final step k=0 (with 3D Foot-Skate!)
-        k_mid = int(rng.integers(1, 4))
-        ts_mid = torch.full((B1,), ts4_ints[k_mid], device="cuda", dtype=torch.long)
-        with torch.autocast("cuda", dtype=torch.bfloat16):
-            p_mid = student(ref_xs[k_mid], pm1, tf1, tpm1, ts_mid, first_heading_angle=fha1)
-        l_mid, _, _ = kimodo_motion_loss(p_mid, ref_ps[k_mid])
-        (0.8 * l_mid).backward()
+        # Supervise student at random intermediate step(s) k in {1..N-1} + ALWAYS at final step k=0 (with 3D Foot-Skate!)
+        n_mid = 2 if N_STEPS >= 8 else 1
+        k_mids = rng.choice(np.arange(1, N_STEPS), size=n_mid, replace=False)
+        for k_mid in k_mids:
+            k_mid = int(k_mid)
+            ts_mid = torch.full((B1,), tsN_ints[k_mid], device="cuda", dtype=torch.long)
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                p_mid = student(ref_xs[k_mid], pm1, tf1, tpm1, ts_mid, first_heading_angle=fha1)
+            l_mid, _, _ = kimodo_motion_loss(p_mid, ref_ps[k_mid])
+            ((0.8 / n_mid) * l_mid).backward()
 
-        ts_0 = torch.full((B1,), ts4_ints[0], device="cuda", dtype=torch.long)
+        ts_0 = torch.full((B1,), tsN_ints[0], device="cuda", dtype=torch.long)
         with torch.autocast("cuda", dtype=torch.bfloat16):
             p_0 = student(ref_xs[0], pm1, tf1, tpm1, ts_0, first_heading_angle=fha1)
         # Anchor pose/root to frozen Stage 2 DMD2 (preserving 80.9% R@3!), while letting foot_contacts (365:369)
@@ -563,7 +577,7 @@ def main() -> None:
         tpm2 = torch.ones((B2, 1), dtype=torch.bool, device="cuda")
         pm2 = torch.ones((B2, T2), dtype=torch.bool, device="cuda")
         fha2 = torch.from_numpy(h2).cuda()
-        x_clean2 = torch.from_numpy(traj_np[:, 4]).cuda()  # (B2, T2, 369)
+        x_clean2 = torch.from_numpy(traj_np[:, -1]).cuda()  # (B2, T2, 369) — works for both 5-state (4st) & 9-state (8st)!
 
         # Apply 40% No-Text masking (exact match to Kimodo._generate for constraints_notext!)
         notext_mask = torch.from_numpy(rng.random(B2) < args.notext_prob).cuda()
@@ -577,12 +591,13 @@ def main() -> None:
             gt_pj = gt_inv["posed_joints"]      # (B2, T2, 30, 3)
             gt_sr = gt_inv["smooth_root_pos"]   # (B2, T2, 3)
 
-        # 2a) 4-Step Constrained Rollout from fresh pure noise x_999 (k = 3 -> 2 -> 1 -> 0)
+        # 2a) N-Step Constrained Rollout from fresh pure noise x_999 (k = N-1 -> ... -> 0)
         x_c = torch.randn_like(x_clean2)
         cmask_acc = 0.0
         cfk_val = 0.0
-        for k in [3, 2, 1, 0]:
-            ts_k = torch.full((B2,), ts4_ints[k], device="cuda", dtype=torch.long)
+        w_inter = 1.0 / float(N_STEPS)
+        for k in range(N_STEPS - 1, -1, -1):
+            ts_k = torch.full((B2,), tsN_ints[k], device="cuda", dtype=torch.long)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 p_c = student(
                     x_c, pm2, tf2, tpm2, ts_k,
@@ -591,12 +606,12 @@ def main() -> None:
                 )
 
             l_m = masked_channel_loss(p_c, x_clean2, c_mask)
-            cmask_acc += l_m.item() * 0.25
+            cmask_acc += l_m.item() * w_inter
 
             if k > 0:
-                (0.25 * l_m).backward()
+                (w_inter * l_m).backward()
                 with torch.no_grad():
-                    x_c = ddim_step_int(x_c, p_c.detach().float(), ts4_ints[k], ts4_ints[k - 1])
+                    x_c = ddim_step_int(x_c, p_c.detach().float(), tsN_ints[k], tsN_ints[k - 1])
             else:
                 # At k=0: smooth Pseudo-Huber 3D FK constraint position loss + 2D smooth root loss + Foot-Skate + Teacher realism!
                 l_sk_2, l_ct_2, pred_pj = differentiable_foot_skate_and_contact_loss(p_c, motion_rep)
@@ -646,9 +661,9 @@ def main() -> None:
         # 2b) Online 1-Step Teacher Constrained PCM (teaches smooth multi-step constrained transitions across t=0..999)
         cpcm_val = 0.0
         if args.pcm_cons_w > 0:
-            idx_t = torch.randint(1, 49, (B2,), device="cuda")
-            t_b = map_ts_49[idx_t]
-            s_b = map_ts_49[idx_t - 1]
+            idx_t = torch.randint(1, fine_steps, (B2,), device="cuda")
+            t_b = map_ts_fine[idx_t]
+            s_b = map_ts_fine[idx_t - 1]
             x_tb = sa_base[t_b][:, None, None] * x_clean2 + sb_base[t_b][:, None, None] * torch.randn_like(x_clean2)
             with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
                 t_p0 = teacher_cfg(
@@ -717,7 +732,7 @@ def main() -> None:
             score = vres["T_mpjpe"] + (vres["T_skate_cm"] / 100.0) * 1.5 + avg_cons_m * 1.5
             if score < best_score:
                 best_score = score
-                best_p = run_dir / "denoiser_4step_stage3_ema.pt"
+                best_p = run_dir / f"denoiser_{N_STEPS}step_stage3_ema.pt"
                 torch.save(
                     {
                         "step": step,
@@ -730,14 +745,15 @@ def main() -> None:
                 (run_dir / "best_val_metrics.json").write_text(json.dumps({"step": step, "score": score, **vres}, indent=2))
                 print(f"  -> Saved NEW BEST Stage 3 EMA (score={score:.4f}) -> {best_p}", flush=True)
 
-            if step % 1000 == 0 or step == args.steps:
+            # Save snapshot at every validation when num_steps != 4 (or every 1000 / final)
+            if N_STEPS != 4 or step % 1000 == 0 or step == args.steps:
                 torch.save(
                     {
                         "step": step,
                         "val_metrics": vres,
                         "state_dict": {k: v.cpu() for k, v in ema_student.state_dict().items()},
                     },
-                    run_dir / "denoiser_4step_stage3_last.pt",
+                    run_dir / f"denoiser_{N_STEPS}step_stage3_last.pt",
                 )
 
     writer.close()
