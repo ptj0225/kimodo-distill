@@ -57,6 +57,18 @@ out = model(
 print(out["posed_joints"].shape)  # (1, 90, 77, 3)
 ```
 
+### Interactive 3D Web Demo (Viser UI)
+
+Launch NVIDIA Kimodo's official interactive 3D SOMA web demo powered by `Kimodo-SOMA-RP-v1.2-Lite` (~88 ms per generation, English + Korean prompts, full interactive timeline & 3D constraints, ~2.5 GB VRAM):
+
+```bash
+pip install "kimodo[demo] @ git+https://github.com/nv-tlabs/kimodo.git"
+pip install -r requirements.txt
+
+python demo_lite.py --port 7860
+# Open http://localhost:7860 in your browser
+```
+
 ---
 
 ## Benchmark Summary (Official 22,474 Cases · 0.00% Leakage)
@@ -124,6 +136,7 @@ python distill/export_hf_release.py \
 
 ```text
 ├── kimodo_lite.py                             # Pure-safetensors drop-in loader (FP32 & BF16)
+├── demo_lite.py                               # 1-command interactive 3D SOMA Viser web demo launcher
 ├── env.sh / run_clean_8step_v2_fullrange.sh   # Portable env & full-range 8-step v2 runner
 ├── run_clean_full_pipeline.sh                 # Legacy 4-step clean distillation pipeline
 ├── EXPERIMENT_LOG.md                          # Complete milestone & ablation history
