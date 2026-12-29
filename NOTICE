@@ -4,7 +4,7 @@ Copyright (c) 2026 kimodo-distill contributors
 Training, evaluation, and inference source code in this repository is licensed
 under the Apache License 2.0 (see LICENSE).
 
-Released distilled model weights (Kimodo-SOMA-RP-v1.2-Lite on Hugging Face)
+Released distilled model weights (Kimodo-SOMA-RP-v1.2-Lite-KO on Hugging Face)
 are Derivative Models of nvidia/Kimodo-SOMA-RP-v1.2:
   "Licensed by NVIDIA Corporation under the NVIDIA Open Model License"
 

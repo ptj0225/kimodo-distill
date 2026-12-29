@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Drop-in loader for Kimodo-SOMA-RP-v1.2-Lite (8-step nocfg denoiser + bilingual EN/KO Qwen3-0.6B encoder).
+"""Drop-in loader for Kimodo-SOMA-RP-v1.2-Lite-KO (8-step nocfg denoiser + bilingual EN/KO Qwen3-0.6B encoder).
 
 Usage:
     from kimodo_lite import load_kimodo_lite
 
-    model = load_kimodo_lite("attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite", device="cuda")
+    model = load_kimodo_lite("attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite-KO", device="cuda")
     output = model(
         ["A person jumps in the air and waves both hands excitedly."],  # or Korean!
         [120],
@@ -181,14 +181,14 @@ class DistilledSOMAEncoder:
 
 
 def load_kimodo_lite(
-    repo_or_dir: str | Path = "attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite",
+    repo_or_dir: str | Path = "attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite-KO",
     device: Optional[str] = None,
     text_encoder_dtype: str = "bfloat16",
     denoiser_dtype: str = "float32",
     eval_mode: bool = True,
     local_files_only: bool = False,
 ):
-    """Load Kimodo-SOMA-RP-v1.2-Lite from a local directory or Hugging Face repo ID.
+    """Load Kimodo-SOMA-RP-v1.2-Lite-KO from a local directory or Hugging Face repo ID.
 
     Returns a native ``kimodo.model.Kimodo`` instance configured with ``cfg_type='nocfg'``
     and the distilled bilingual EN/KO ``DistilledSOMAEncoder``.

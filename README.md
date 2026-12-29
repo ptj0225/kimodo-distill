@@ -1,8 +1,8 @@
-# kimodo-distill (`Kimodo-SOMA-RP-v1.2-Lite`)
+# kimodo-distill (`Kimodo-SOMA-RP-v1.2-Lite-KO`)
 
-Full-stack distillation & evaluation codebase for **[`attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite`](https://huggingface.co/attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite)** — compressing NVIDIA's [`Kimodo-SOMA-RP-v1.2`](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2) from **300 NFE + 8B English-only LLM2Vec** down to **8 NFE (`nocfg`) + bilingual EN/KO `Qwen3-Embedding-0.6B`** on a single 32 GB GPU with **0.00% `test_content` leakage**.
+Full-stack distillation & evaluation codebase for **[`attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite-KO`](https://huggingface.co/attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite-KO)** — compressing NVIDIA's [`Kimodo-SOMA-RP-v1.2`](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2) from **300 NFE + 8B English-only LLM2Vec** down to **8 NFE (`nocfg`) + bilingual EN/KO `Qwen3-Embedding-0.6B`** on a single 32 GB GPU with **0.00% `test_content` leakage**.
 
-| | Official `Kimodo-SOMA-RP-v1.2` | **`Kimodo-SOMA-RP-v1.2-Lite`** |
+| | Official `Kimodo-SOMA-RP-v1.2` | **`Kimodo-SOMA-RP-v1.2-Lite-KO`** |
 |---|---|---|
 | **Sampling** | 100 steps · separated CFG (`300 NFE`) | **8 steps · `nocfg` (`8 NFE`, 37.5× fewer)** |
 | **Text Encoder** | `LLM2Vec-Llama-3-8B` (`15.2 GB`, EN only) | **`Qwen3-Embedding-0.6B` (`1.37 GB`, EN + KO)** |
@@ -44,7 +44,7 @@ pip install -r requirements.txt
 ```python
 from kimodo_lite import load_kimodo_lite
 
-model = load_kimodo_lite("attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite", device="cuda")
+model = load_kimodo_lite("attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite-KO", device="cuda")
 
 out = model(
     ["사람이 한 발을 앞으로 내딛고 오른발로 힘차게 발차기를 한다."],
@@ -59,7 +59,7 @@ print(out["posed_joints"].shape)  # (1, 90, 77, 3)
 
 ### Interactive 3D Web Demo (Viser UI)
 
-Launch NVIDIA Kimodo's official interactive 3D SOMA web demo powered by `Kimodo-SOMA-RP-v1.2-Lite` (~88 ms per generation, English + Korean prompts, full interactive timeline & 3D constraints, ~2.5 GB VRAM):
+Launch NVIDIA Kimodo's official interactive 3D SOMA web demo powered by `Kimodo-SOMA-RP-v1.2-Lite-KO` (~88 ms per generation, English + Korean prompts, full interactive timeline & 3D constraints, ~2.5 GB VRAM):
 
 ```bash
 pip install "kimodo[demo] @ git+https://github.com/nv-tlabs/kimodo.git"
@@ -75,7 +75,7 @@ python demo_lite.py --port 7860
 
 ![Official Benchmark & Efficiency Summary](assets/benchmark_overview.png)
 
-| Metric (Official Content Split) | Official `Kimodo-SOMA-RP-v1.2` (300 NFE, 8B) | **`Kimodo-SOMA-RP-v1.2-Lite` (8 NFE, 0.6B)** |
+| Metric (Official Content Split) | Official `Kimodo-SOMA-RP-v1.2` (300 NFE, 8B) | **`Kimodo-SOMA-RP-v1.2-Lite-KO` (8 NFE, 0.6B)** |
 |---|---:|---:|
 | **Text-Following Accuracy** (Overview R@3 ↑) | 79.8% | **80.6%** |
 | **Single-Action Accuracy** (Single R@3 ↑) | 72.2% | **73.4%** |
@@ -128,7 +128,7 @@ python distill/export_hf_release.py \
     --denoiser_ckpt runs/kimodo_soma_8step_v2_full_s3/denoiser_8step_stage3_ema.pt \
     --text_encoder_dir runs/qwen3_06b_soma_enko_clean \
     --denoising_steps 8 \
-    --output_dir release/Kimodo-SOMA-RP-v1.2-Lite
+    --output_dir release/Kimodo-SOMA-RP-v1.2-Lite-KO
 ```
 
 <details>
@@ -171,4 +171,4 @@ python distill/export_hf_release.py \
 ## License
 
 - **Code**: [Apache License 2.0](LICENSE) (see [NOTICE](NOTICE)).
-- **Model Weights** ([`attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite`](https://huggingface.co/attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite)): **NVIDIA Open Model License Agreement** (*"Licensed by NVIDIA Corporation under the NVIDIA Open Model License"*).
+- **Model Weights** ([`attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite-KO`](https://huggingface.co/attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite-KO)): **NVIDIA Open Model License Agreement** (*"Licensed by NVIDIA Corporation under the NVIDIA Open Model License"*).

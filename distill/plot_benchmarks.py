@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Generate clean, easy-to-read benchmark & ablation charts for Kimodo-SOMA-RP-v1.2-Lite."""
+"""Generate clean, easy-to-read benchmark & ablation charts for Kimodo-SOMA-RP-v1.2-Lite-KO."""
 
 from __future__ import annotations
 
@@ -125,7 +125,7 @@ def plot_benchmark_overview(out_paths: list[Path]) -> None:
     ax.spines["right"].set_visible(False)
     ax.legend(loc="lower right", fontsize=8.8)
 
-    fig.suptitle("Kimodo-SOMA-RP-v1.2-Lite vs. Official Kimodo-SOMA-RP-v1.2", fontsize=14, fontweight="bold", color="#0F172A", y=0.99)
+    fig.suptitle("Kimodo-SOMA-RP-v1.2-Lite-KO vs. Official Kimodo-SOMA-RP-v1.2", fontsize=14, fontweight="bold", color="#0F172A", y=0.99)
     plt.tight_layout(rect=[0, 0, 1, 0.94])
 
     for p in out_paths:
@@ -198,7 +198,7 @@ def plot_distillation_stages(out_paths: list[Path]) -> None:
 def main() -> None:
     set_style()
     dirs = [
-        PROJECT_ROOT / "release" / "Kimodo-SOMA-RP-v1.2-Lite" / "assets",
+        PROJECT_ROOT / "release" / "Kimodo-SOMA-RP-v1.2-Lite-KO" / "assets",
         PROJECT_ROOT / "release" / "kimodo-distill-repo" / "assets",
     ]
     for d in dirs:

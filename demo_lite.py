@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Launch NVIDIA Kimodo's official interactive 3D SOMA web demo powered by Kimodo-SOMA-RP-v1.2-Lite.
+"""Launch NVIDIA Kimodo's official interactive 3D SOMA web demo powered by Kimodo-SOMA-RP-v1.2-Lite-KO.
 
 Features:
   - Full interactive 3D Viser web UI (timeline, multi-prompt, Full-Body / 2D Root / End-Effector constraints)
@@ -25,9 +25,9 @@ from pathlib import Path
 
 def parse_args() -> argparse.Namespace:
     default_dir = Path(__file__).resolve().parent
-    default_repo = str(default_dir) if (default_dir / "config.yaml").is_file() else "attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite"
+    default_repo = str(default_dir) if (default_dir / "config.yaml").is_file() else "attention-is-all-i-want/Kimodo-SOMA-RP-v1.2-Lite-KO"
 
-    parser = argparse.ArgumentParser(description="Interactive 3D Web Demo for Kimodo-SOMA-RP-v1.2-Lite")
+    parser = argparse.ArgumentParser(description="Interactive 3D Web Demo for Kimodo-SOMA-RP-v1.2-Lite-KO")
     parser.add_argument(
         "--model",
         type=str,
@@ -73,9 +73,9 @@ def main() -> None:
     from kimodo.demo import ui as demo_ui
     from kimodo_lite import load_kimodo_lite
 
-    # 1. Patch model loader to serve Kimodo-SOMA-RP-v1.2-Lite directly (no external LLM2Vec server needed)
+    # 1. Patch model loader to serve Kimodo-SOMA-RP-v1.2-Lite-KO directly (no external LLM2Vec server needed)
     def _load_lite_for_demo(modelname=None, device=None, text_encoder=None, **kwargs):
-        print(f"Loading Kimodo-SOMA-RP-v1.2-Lite ({args.steps} NFE, {args.dtype}) from: {args.model}")
+        print(f"Loading Kimodo-SOMA-RP-v1.2-Lite-KO ({args.steps} NFE, {args.dtype}) from: {args.model}")
         return load_kimodo_lite(
             repo_or_dir=args.model,
             device=args.device or device,
@@ -112,7 +112,7 @@ def main() -> None:
     demo_gen.generate = _generate_lite
 
     print("=" * 68)
-    print(f" Kimodo-SOMA-RP-v1.2-Lite Interactive 3D Demo ({args.steps} NFE · {args.dtype})")
+    print(f" Kimodo-SOMA-RP-v1.2-Lite-KO Interactive 3D Demo ({args.steps} NFE · {args.dtype})")
     print(f" Open in browser: http://localhost:{args.port}")
     print(" Supports both English and Korean prompts + 3D interactive constraints!")
     print("=" * 68)

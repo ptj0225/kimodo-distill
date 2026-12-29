@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Render official SOMA 3D skinned humanoid body mesh showcase GIFs & keyframe grid
-for Kimodo-SOMA-RP-v1.2-Lite using ModernGL (headless EGL, 4x MSAA, 3-point studio lighting).
+for Kimodo-SOMA-RP-v1.2-Lite-KO using ModernGL (headless EGL, 4x MSAA, 3-point studio lighting).
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import torch
 from PIL import Image, ImageDraw, ImageFont
 
 PROJECT_ROOT = Path(os.environ.get("PROJECT_ROOT", Path(__file__).resolve().parent.parent))
-RELEASE_DIR = PROJECT_ROOT / "release" / "Kimodo-SOMA-RP-v1.2-Lite"
+RELEASE_DIR = PROJECT_ROOT / "release" / "Kimodo-SOMA-RP-v1.2-Lite-KO"
 sys.path.insert(0, str(RELEASE_DIR))
 
 import importlib.util
@@ -435,20 +435,20 @@ def add_header_banner(img: Image.Image, lang: str, prompt: str, latency_ms: floa
     short_p = prompt if len(prompt) <= 44 else prompt[:43] + "…"
     draw.text((52, 10), short_p, fill=(241, 245, 249), font=f_text)
 
-    meta_str = f"Kimodo-SOMA-RP-v1.2-Lite  |  4 NFE  |  {latency_ms:.1f} ms  |  {frame_i/30:.1f}s / {total_f/30:.1f}s"
+    meta_str = f"Kimodo-SOMA-RP-v1.2-Lite-KO  |  4 NFE  |  {latency_ms:.1f} ms  |  {frame_i/30:.1f}s / {total_f/30:.1f}s"
     draw.text((12, 33), meta_str, fill=(148, 163, 184), font=f_meta)
     return canvas
 
 
 def main() -> None:
     out_dirs = [
-        PROJECT_ROOT / "release" / "Kimodo-SOMA-RP-v1.2-Lite" / "assets",
+        PROJECT_ROOT / "release" / "Kimodo-SOMA-RP-v1.2-Lite-KO" / "assets",
         PROJECT_ROOT / "release" / "kimodo-distill-repo" / "assets",
     ]
     for d in out_dirs:
         d.mkdir(parents=True, exist_ok=True)
 
-    print("Loading Kimodo-SOMA-RP-v1.2-Lite & official SOMASkin...")
+    print("Loading Kimodo-SOMA-RP-v1.2-Lite-KO & official SOMASkin...")
     model = load_kimodo_lite(RELEASE_DIR, device="cuda", local_files_only=True)
     skin = SOMASkin(model.skeleton)
     faces = skin.faces.detach().cpu().numpy().astype(np.int32)
@@ -568,7 +568,7 @@ def main() -> None:
     f_ts = load_font(11, bold=True)
 
     draw.rectangle([0, 0, grid_w, top_title_h], fill=(15, 23, 42))
-    draw.text((16, 9), "Kimodo-SOMA-RP-v1.2-Lite — SOMA 3D Body Showcase (4 NFE, Bilingual EN + KO)", fill=(248, 250, 252), font=f_title)
+    draw.text((16, 9), "Kimodo-SOMA-RP-v1.2-Lite-KO — SOMA 3D Body Showcase (4 NFE, Bilingual EN + KO)", fill=(248, 250, 252), font=f_title)
     draw.text((16, 36), "Unseen creative prompts | 4-step nocfg + Qwen3-0.6B | 0.00% test_content leakage | SOMA 77-joint skinned mesh", fill=(148, 163, 184), font=f_sub)
 
     y = top_title_h + pad

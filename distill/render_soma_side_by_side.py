@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Render side-by-side Official Kimodo-SOMA-RP-v1.2 (100-step, 300 NFE, Llama-3-8B)
-vs Kimodo-SOMA-RP-v1.2-Lite (8-step v2+GAN, 8 NFE, Qwen3-0.6B) SOMA 3D body comparison GIFs & grid.
+vs Kimodo-SOMA-RP-v1.2-Lite-KO (8-step v2+GAN, 8 NFE, Qwen3-0.6B) SOMA 3D body comparison GIFs & grid.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import torch
 from PIL import Image, ImageDraw
 
 PROJECT_ROOT = Path(os.environ.get("PROJECT_ROOT", Path(__file__).resolve().parent.parent))
-RELEASE_DIR = PROJECT_ROOT / "release" / "Kimodo-SOMA-RP-v1.2-Lite"
+RELEASE_DIR = PROJECT_ROOT / "release" / "Kimodo-SOMA-RP-v1.2-Lite-KO"
 sys.path.insert(0, str(RELEASE_DIR))
 sys.path.insert(0, str(PROJECT_ROOT / "distill"))
 
@@ -162,14 +162,14 @@ def compose_side_by_side_frame(
 
 def main() -> None:
     out_dirs = [
-        PROJECT_ROOT / "release" / "Kimodo-SOMA-RP-v1.2-Lite" / "assets",
+        PROJECT_ROOT / "release" / "Kimodo-SOMA-RP-v1.2-Lite-KO" / "assets",
         PROJECT_ROOT / "release" / "kimodo-distill-repo" / "assets",
     ]
     for d in out_dirs:
         d.mkdir(parents=True, exist_ok=True)
 
-    # 1. Generate with Kimodo-SOMA-RP-v1.2-Lite first (2.3 GB VRAM)
-    print(">>> [1/3] Running Kimodo-SOMA-RP-v1.2-Lite (8 NFE, Qwen3-0.6B)...", flush=True)
+    # 1. Generate with Kimodo-SOMA-RP-v1.2-Lite-KO first (2.3 GB VRAM)
+    print(">>> [1/3] Running Kimodo-SOMA-RP-v1.2-Lite-KO (8 NFE, Qwen3-0.6B)...", flush=True)
     lite_model = load_kimodo_lite(RELEASE_DIR, device="cuda", local_files_only=True)
     skin = SOMASkin(lite_model.skeleton)
     faces = skin.faces.detach().cpu().numpy().astype(np.int32)

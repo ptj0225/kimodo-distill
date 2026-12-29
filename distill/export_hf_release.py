@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Export clean Kimodo-SOMA-RP-v1.2-Lite checkpoints to a self-contained Hugging Face release folder.
+"""Export clean Kimodo-SOMA-RP-v1.2-Lite-KO checkpoints to a self-contained Hugging Face release folder.
 
 Exports:
 - model.safetensors          (4-step nocfg denoiser, FP32, exact 408-key schema of nvidia/Kimodo-SOMA-RP-v1.2)
@@ -24,7 +24,7 @@ from transformers import AutoConfig
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Export Kimodo-SOMA-RP-v1.2-Lite HF release folder")
+    parser = argparse.ArgumentParser(description="Export Kimodo-SOMA-RP-v1.2-Lite-KO HF release folder")
     parser.add_argument(
         "--denoiser_ckpt",
         type=str,
@@ -83,7 +83,7 @@ def main() -> None:
     shutil.copy2(base_snap / "LICENSE", out_dir / "LICENSE")
     notice_text = (
         "Licensed by NVIDIA Corporation under the NVIDIA Open Model License\n\n"
-        "This Derivative Model (Kimodo-SOMA-RP-v1.2-Lite) is distilled from:\n"
+        "This Derivative Model (Kimodo-SOMA-RP-v1.2-Lite-KO) is distilled from:\n"
         "- nvidia/Kimodo-SOMA-RP-v1.2 (NVIDIA Open Model License Agreement)\n"
         "- Qwen/Qwen3-Embedding-0.6B (Apache License 2.0)\n"
     )
@@ -112,7 +112,7 @@ def main() -> None:
         str(out_dir / "model.safetensors"),
         metadata={
             "format": "pt",
-            "model": "Kimodo-SOMA-RP-v1.2-Lite",
+            "model": "Kimodo-SOMA-RP-v1.2-Lite-KO",
             "base_model": args.base_model_id,
             "denoising_steps": str(args.denoising_steps),
             "cfg_type": "nocfg",
